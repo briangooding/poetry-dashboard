@@ -1,6 +1,6 @@
 # Poetry statistics dashboard
 
-A single-page dashboard of poetry stats (when, where and what poems are about) that reads live from the Supabase `poems` table.
+See when, where and what your poems are about, from live Supabase data
 
 ## Live
 
