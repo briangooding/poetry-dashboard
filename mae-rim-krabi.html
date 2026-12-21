@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mae Rim–Krabi notebook</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#f6f5f1;--panel:#fff;--ink:#1d2320;--mute:#5d6862;--line:#d9dcd6;--a:#1d6a66;--b:#c2631b;--c:#6a5aa8;--d:#8a7a1d;--ok:#007a2f}
+:root[data-theme=dark]{--bg:#121816;--panel:#1b2320;--ink:#dde4df;--mute:#9aa7a0;--line:#2c3632;--a:#5cc0b6;--b:#e0a25a;--c:#a99be0;--d:#d4c35a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+h1{font:400 32px/1.15 Georgia,serif;margin:0}
+h2{font-size:20px;margin:36px 0 12px}
+h3{font-size:16px;margin:0}
+p{margin:6px 0}
+.mute{color:var(--mute);font-size:14px}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:18px}
+.tile,.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.tile b{display:block;font:400 28px Georgia,serif}
+.tile span{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:8px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-size:11px;fill:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(6rem,9rem) 1fr auto;gap:8px;align-items:center;font-size:13px;padding:2px 4px;border-radius:4px}
+.row[role=button]{cursor:pointer}
+.row[role=button]:hover,.row.on{background:var(--bg)}
+.row .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t{height:12px}.row .t i{display:block;height:100%;border-radius:3px}
+.row .v{color:var(--mute);white-space:nowrap}.row .v b{color:var(--ink);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:var(--panel);text-align:left;border-bottom:1px solid var(--line);padding:6px;cursor:pointer;color:var(--mute);white-space:nowrap}
+td{padding:6px;border-bottom:1px solid var(--line)}
+tbody tr{cursor:pointer}tbody tr:hover td,tr.sel td{background:var(--bg)}
+.num{text-align:right}
+.box{max-height:30rem;overflow:auto}
+.split{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+@media(min-width:64rem){.split{grid-template-columns:3fr 2fr}.reader{position:sticky;top:12px}}
+@media(max-width:40rem){.hide{display:none}}
+input[type=search],input[type=text],input[type=password]{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.reader{max-height:70vh;overflow:auto}
+.reader pre{font:16px/1.6 Georgia,serif;white-space:pre-wrap;margin:8px 0}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 10px;background:var(--bg);color:var(--ink);font-size:13px}
+.gate{max-width:380px;margin:16vh auto 0;padding:0 16px}
+.gate input,.gate button{display:block;width:100%;margin-top:10px}
+.gate button{background:var(--a);color:var(--bg);border:0;border-radius:6px;padding:10px;font-weight:700}
+[hidden]{display:none!important}
+.tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:5px 8px;border-radius:4px;max-width:240px}
+.corr td{text-align:center;padding:8px 4px;min-width:44px}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" hidden>
+  <h1>Mae Rim–Krabi notebook</h1>
+  <form id="gate-form">
+    <input name="email" type="text" placeholder="Email" autocomplete="username" autocapitalize="none" required>
+    <input name="password" type="password" placeholder="Password (leave blank for an email link)" autocomplete="current-password">
+    <button type="submit">Sign in</button>
+  </form>
+  <p id="gate-msg" class="mute" role="status"></p>
+</div>
+
+<div class="wrap" id="page" hidden>
+  <div class="bar">
+    <nav class="mute"><a href="index.html">Poetry statistics</a></nav>
+    <div>
+      <button class="btn" id="refresh" type="button">Refresh</button>
+      <button class="btn" id="theme" type="button">Dark mode</button>
+      <button class="btn" id="signout" type="button">Sign out</button>
+    </div>
+  </div>
+  <h1 style="margin-top:16px">Mae Rim–Krabi notebook</h1>
+  <p class="mute" id="lede"></p>
+  <div class="tiles" id="tiles"></div>
+
+  <h2>Rhythm</h2>
+  <div class="card"><h3>Poems and mood by week</h3>
+    <p class="mute">Bars count poems written each week; dots show the average mood of that week's scored poems. Weeks with no scored poems have no dot.</p>
+    <div id="weekly"></div></div>
+
+  <h2>Correlations</h2>
+  <div class="grid">
+    <div class="card"><h3>How the measures move together</h3>
+      <p class="mute">Pearson r for each pair: teal moves together, orange moves opposite, pale is little relation.</p>
+      <div style="overflow-x:auto"><table class="corr" id="corr"></table></div></div>
+    <div class="card"><h3>Strongest relationships</h3>
+      <p class="mute">Each pair once, ranked by size of r, leaving out words vs lines. With about 80 poems, an r under about 0.22 could easily be chance.</p>
+      <div id="pairs"></div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>Length against mood</h3>
+    <p class="mute">Each dot is a scored poem. Hover for its title, click to read it.</p>
+    <div id="scatter"></div></div>
+
+  <h2>Places and themes</h2>
+  <div class="grid">
+    <div class="card"><h3>Where the poems were written</h3>
+      <p class="mute">From the footer location line. Right: poem count, then average mood (scored). Click a place to filter.</p>
+      <div id="places"></div></div>
+    <div class="card"><h3>Recurring themes</h3>
+      <p class="mute">Theme tags used on three or more poems. Click a theme to filter.</p>
+      <div id="themes"></div></div>
+    <div class="card"><h3>Tags that appear together</h3>
+      <p class="mute">Pairs of frequent tags that share at least two poems. Click a pair to filter.</p>
+      <div id="cooc"></div></div>
+  </div>
+
+  <h2 id="poems-h">Every poem</h2>
+  <div class="split">
+    <div class="card">
+      <input type="search" id="q" placeholder="Search title, place, tag or mood" aria-label="Search poems">
+      <div id="picked" class="mute"></div>
+      <div class="box"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
+    </div>
+    <div class="card reader"><h3>Read a poem</h3>
+      <div id="reader" class="mute">Click any poem in the table, or a dot in Length against mood.</div></div>
+  </div>
+  <p class="mute" id="stamp" style="margin-top:32px"></p>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+// Only the publishable key is here; the database function checks the signed-in owner.
+const sb=supabase.createClient('https://jblxjixgkfsejzvmbxgb.supabase.co','sb_publishable_x2U2s3sp-bvpIM-xG1TTtA_TJv9eNDg');
+const $=id=>document.getElementById(id);
+const gate=$('gate'),page=$('page'),msg=$('gate-msg'),tip=$('tip');
+const S={poems:[],st:{},pick:null,sel:null,q:'',sort:{k:'written',d:1}};
+const f={int:v=>Number(v).toLocaleString('en-US'),
+  sg:v=>(v<0?'−':v>0?'+':'')+Math.abs(v).toFixed(2),
+  r:v=>(v<0?'−':'')+Math.abs(v).toFixed(2),
+  day:s=>new Date(String(s).slice(0,10)+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})};
+const str=r=>{const a=Math.abs(r);return a<.1?'negligible':a<.3?'weak':a<.5?'moderate':'strong'};
+const NS='http://www.w3.org/2000/svg';
+const sv=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function showTip(e,lines){tip.textContent='';lines.forEach((l,i)=>{const d=document.createElement('div');if(!i)d.style.fontWeight='700';d.textContent=l;tip.append(d)});tip.hidden=false;tip.style.left=Math.min(e.clientX+12,innerWidth-250)+'px';tip.style.top=(e.clientY+14)+'px'}
+const hideTip=()=>{tip.hidden=true};
+
+// Theme: light by default, remembered in this browser.
+function setTheme(t){document.documentElement.dataset.theme=t;$('theme').textContent=t==='dark'?'Light mode':'Dark mode';try{localStorage.setItem('mk-theme',t)}catch(e){}if(S.poems.length)draw()}
+let saved='light';try{saved=localStorage.getItem('mk-theme')||'light'}catch(e){}
+setTheme(saved);
+$('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+// Data is fetched fresh every time the page opens (and on Refresh).
+async function load(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){gate.hidden=false;page.hidden=true;return}
+  gate.hidden=true;
+  const {data,error}=await sb.rpc('mae_rim_krabi_dashboard');
+  if(error){gate.hidden=false;page.hidden=true;msg.textContent=error.code==='42501'?'This account cannot view the notebook.':'Could not load data: '+error.message;return}
+  S.poems=data.poems;S.st={};
+  data.stats.forEach(r=>{(S.st[r.section]=S.st[r.section]||[]).push({ord:r.ord,...(typeof r.stat==='string'?JSON.parse(r.stat):r.stat)})});
+  Object.values(S.st).forEach(a=>a.sort((x,y)=>x.ord-y.ord));
+  page.hidden=false;
+  $('stamp').textContent='Loaded '+new Date().toLocaleString('en-US',{hour12:false});
+  draw();
+}
+function draw(){head();weekly();corr();pairs();scatter();rows('places',S.st.places||[],d=>({label:d.place,n:d.poems,color:/footer|transit/i.test(d.place)?'var(--mute)':'var(--a)',sub:d.avg_mood==null?' · not scored':' · '+f.sg(d.avg_mood)+' ('+d.scored+')',pick:{kind:'place',value:d.place,label:d.place}}));
+  rows('themes',S.st.themes||[],d=>({label:d.tag,n:d.poems,color:'var(--c)',sub:d.avg_mood==null?' · not scored':' · '+f.sg(d.avg_mood)+' ('+d.scored+')',pick:{kind:'tags',value:[d.tag],label:d.tag}}));
+  rows('cooc',S.st.cooccur||[],d=>({label:d.a+' + '+d.b,n:d.together,color:'var(--d)',sub:' poems',pick:{kind:'tags',value:[d.a,d.b],label:d.a+' + '+d.b}}));
+  table();reader()}
+function head(){const s=(S.st.summary||[])[0]||{};
+  $('lede').textContent=`${f.int(s.poems)} poems and ${f.int(s.words)} words across ${f.int(s.active_days)} writing days, from ${f.day(s.first_day)} to ${f.day(s.last_day)}, with ${f.int(s.scored)} carrying a mood score from the word-based scorer in your database.`;
+  const T=[['Poems',f.int(s.poems),'in this notebook'],['Words',f.int(s.words),'all poems'],['Writing days',f.int(s.active_days),'days with a poem'],['Words per poem',f.int(s.avg_words),'average'],['Average mood',s.avg_mood==null?'—':f.sg(s.avg_mood),'−1 dark to +1 bright'],['Longest gap',f.int(s.longest_gap),'days between poems']];
+  $('tiles').replaceChildren(...T.map(([l,v,sub])=>{const d=document.createElement('div');d.className='tile';const a=document.createElement('span');a.textContent=l;const b=document.createElement('b');b.textContent=v;const c=document.createElement('span');c.textContent=sub;d.append(a,b,c);return d}))}
+function weekly(){const R=S.st.weekly||[],el=$('weekly');el.replaceChildren();if(!R.length)return;
+  const W=900,H1=150,H2=90,g=34,m={t:20,r:8,b:24,l:34},H=m.t+H1+g+H2+m.b;
+  const s=sv('svg',{viewBox:`0 0 ${W} ${H}`},el);
+  const mp=Math.max(1,...R.map(d=>d.poems)),ma=Math.max(.5,...R.map(d=>d.avg_mood==null?0:Math.abs(d.avg_mood)));
+  const bw=(W-m.l-m.r)/R.length,y1=v=>m.t+H1-H1*v/mp,t2=m.t+H1+g,y2=v=>t2+H2/2-(v/ma)*(H2/2);
+  [0,mp].forEach(v=>{const t=sv('text',{x:m.l-6,y:y1(v)+4,'text-anchor':'end'},s);t.textContent=v});
+  [-ma,0,ma].forEach(v=>{sv('line',{x1:m.l,x2:W-m.r,y1:y2(v),y2:y2(v),stroke:css('--line')},s);const t=sv('text',{x:m.l-6,y:y2(v)+4,'text-anchor':'end'},s);t.textContent=f.sg(v)});
+  sv('line',{x1:m.l,x2:W-m.r,y1:y1(0),y2:y1(0),stroke:css('--line')},s);
+  let t=sv('text',{x:m.l,y:m.t-6},s);t.textContent='Poems per week';
+  t=sv('text',{x:m.l,y:t2-10},s);t.textContent='Average mood of scored poems';
+  let lastM=-1,lastX=-99;
+  R.forEach((d,i)=>{const x=m.l+i*bw,cx=x+bw/2;
+    sv('rect',{x:x+bw*.12,width:bw*.76,y:y1(d.poems),height:y1(0)-y1(d.poems),fill:css('--a'),rx:2},s);
+    if(d.avg_mood!=null){sv('line',{x1:cx,x2:cx,y1:y2(0),y2:y2(d.avg_mood),stroke:css('--b'),'stroke-width':2},s);sv('circle',{cx,cy:y2(d.avg_mood),r:Math.max(3,Math.min(5,bw/2)),fill:css('--b')},s)}
+    const mo=new Date(String(d.week).slice(0,10)+'T00:00:00Z').getUTCMonth();
+    if(mo!==lastM&&x-lastX>30){lastM=mo;lastX=x;const tx=sv('text',{x,y:H-6},s);tx.textContent=new Date(Date.UTC(2026,mo,1)).toLocaleDateString('en-US',{month:'short',timeZone:'UTC'})}
+    const h=sv('rect',{x,width:bw,y:m.t,height:H-m.t-m.b,fill:'transparent'},s);
+    h.onmousemove=e=>showTip(e,['Week of '+f.day(d.week),'Poems '+d.poems+' · Words '+f.int(d.words),'Mood '+(d.avg_mood==null?'not scored':f.sg(d.avg_mood)+' ('+d.scored+' scored)')]);h.onmouseleave=hideTip})}
+function corr(){const R=S.st.corr||[],tb=$('corr');tb.replaceChildren();if(!R.length)return;
+  const nm=[...new Map(R.map(d=>[d.a_ord,d.a])).entries()].sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  const rowsN=nm.slice(1),cols=nm.slice(0,-1),by=new Map(R.map(d=>[d.a+'|'+d.b,d]));
+  const hr=tb.insertRow();hr.append(document.createElement('td'));cols.forEach(c=>{const th=document.createElement('td');th.textContent=c;th.className='mute';hr.append(th)});
+  rowsN.forEach((r,i)=>{const tr=tb.insertRow();const l=tr.insertCell();l.textContent=r;l.className='mute';l.style.textAlign='right';
+    cols.forEach((c,j)=>{const td=tr.insertCell();if(j>i)return;const d=by.get(r+'|'+c);if(!d||d.r==null)return;
+      const p=Math.round(Math.min(1,Math.abs(d.r))*100);td.style.background=`color-mix(in srgb, ${d.r<0?css('--b'):css('--a')} ${p}%, ${css('--panel')})`;td.style.color=p>55?'#fff':css('--ink');td.textContent=f.r(d.r);td.title=r+' × '+c+': '+str(d.r)+', n '+d.n})})}
+function pairs(){const R=(S.st.corr||[]).filter(d=>d.a_ord>d.b_ord&&d.r!=null&&!(d.a==='Lines'&&d.b==='Words')).sort((x,y)=>Math.abs(y.r)-Math.abs(x.r)).slice(0,7);
+  list($('pairs'),R.map(d=>({label:d.a+' · '+d.b,frac:Math.abs(d.r),color:d.r<0?'var(--b)':'var(--a)',main:'r '+f.r(d.r),sub:' · '+str(d.r)+', n '+d.n})))}
+function list(el,items){el.replaceChildren();items.forEach(it=>{const r=document.createElement('div');r.className='row';
+  if(it.pick){const on=same(S.pick,it.pick);r.setAttribute('role','button');r.tabIndex=0;if(on)r.classList.add('on');const go=()=>{S.pick=on?null:it.pick;draw();if(S.pick)$('poems-h').scrollIntoView({behavior:'smooth'})};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
+  const l=document.createElement('div');l.className='l';l.textContent=it.label;l.title=it.label;
+  const t=document.createElement('div');t.className='t';const i=document.createElement('i');i.style.width=Math.max(2,it.frac*100)+'%';i.style.background=it.color;t.append(i);
+  const v=document.createElement('div');v.className='v';const b=document.createElement('b');b.textContent=it.main;v.append(b,document.createTextNode(it.sub||''));
+  r.append(l,t,v);el.append(r)})}
+function rows(id,data,fn){const mx=Math.max(1,...data.map(d=>fn(d).n));list($(id),data.map(d=>{const o=fn(d);return{label:o.label,frac:o.n/mx,color:o.color,main:f.int(o.n),sub:o.sub,pick:o.pick}}))}
+const same=(a,b)=>!!a&&!!b&&a.kind===b.kind&&JSON.stringify(a.value)===JSON.stringify(b.value);
+const tags=r=>r.tags?String(r.tags).split(', '):[];
+const match=r=>!S.pick||(S.pick.kind==='place'?r.place===S.pick.value:S.pick.value.every(t=>tags(r).includes(t)));
+function scatter(){const el=$('scatter');el.replaceChildren();const R=S.poems.filter(d=>d.mood_score!=null&&d.words!=null);if(!R.length)return;
+  const W=900,H=280,m={t:10,r:12,b:34,l:40},ext=Math.max(.5,...R.map(d=>Math.abs(d.mood_score))),mx=Math.max(...R.map(d=>d.words));
+  const x=v=>m.l+(W-m.l-m.r)*v/mx,y=v=>m.t+(H-m.t-m.b)*(1-(v+ext)/(2*ext));
+  const s=sv('svg',{viewBox:`0 0 ${W} ${H}`},el);
+  [-ext,0,ext].forEach(v=>{sv('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:css('--line')},s);const t=sv('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end'},s);t.textContent=f.sg(v)});
+  for(let i=0;i<=5;i++){const v=mx*i/5,t=sv('text',{x:x(v),y:H-14,'text-anchor':'middle'},s);t.textContent=f.int(Math.round(v))}
+  let t=sv('text',{x:W-m.r,y:H-2,'text-anchor':'end'},s);t.textContent='Words';
+  R.forEach(d=>{const c=sv('circle',{cx:x(d.words),cy:y(d.mood_score),r:5,fill:css('--a'),'fill-opacity':.75,stroke:css('--panel'),style:'cursor:pointer'},s);
+    c.onmousemove=e=>showTip(e,[d.title,f.day(d.written)+' · '+(d.location||d.place),f.int(d.words)+' words · '+f.sg(d.mood_score)+' '+d.mood_label]);c.onmouseleave=hideTip;c.onclick=()=>open(d.id)})}
+const COLS=[['written','Written'],['title','Title'],['place','Place','hide'],['words','Words','num'],['lines','Lines','num hide'],['tags','Tags','hide'],['mood_label','Mood','hide'],['mood_score','Score','num']];
+function table(){const th=$('thead');th.replaceChildren();COLS.forEach(([k,l,c])=>{const e=document.createElement('th');e.textContent=l+(S.sort.k===k?(S.sort.d>0?' ▲':' ▼'):'');e.className=c||'';e.onclick=()=>{S.sort=S.sort.k===k?{k,d:-S.sort.d}:{k,d:/num/.test(c||'')?-1:1};table()};th.append(e)});
+  const q=S.q,{k,d}=S.sort;
+  const R=S.poems.filter(match).filter(r=>!q||[r.title,r.place,r.location,r.tags,r.mood_label].some(s=>String(s||'').toLowerCase().includes(q))).sort((a,b)=>{const va=a[k],vb=b[k];if(va==null&&vb==null)return a.id-b.id;if(va==null)return 1;if(vb==null)return -1;return (typeof va==='number'?va-vb:String(va).localeCompare(String(vb)))*d||a.id-b.id});
+  const tb=$('tbody');tb.replaceChildren();
+  R.forEach(r=>{const tr=tb.insertRow();if(S.sel===r.id)tr.className='sel';tr.tabIndex=0;tr.onclick=()=>open(r.id);tr.onkeydown=e=>{if(e.key==='Enter')open(r.id)};
+    const c=(t,cl)=>{const td=tr.insertCell();td.textContent=t;if(cl)td.className=cl};
+    c(r.written?f.day(r.written):'—');c(r.title);c(r.place,'hide');c(r.words==null?'—':f.int(r.words),'num');c(r.lines==null?'—':f.int(r.lines),'num hide');c(r.tags||'','hide mute');c(r.mood_label,'hide mute');c(r.mood_score==null?'—':f.sg(r.mood_score),'num')});
+  const p=$('picked');p.replaceChildren();if(S.pick){p.append(document.createTextNode(R.length+' of '+S.poems.length+' poems · '));const b=document.createElement('button');b.className='chip';b.textContent=(S.pick.kind==='place'?'Place: ':'Tag: ')+S.pick.label+'  ×';b.onclick=()=>{S.pick=null;draw()};p.append(b)}}
+function open(id){S.sel=Number(id);table();reader();if(matchMedia('(max-width:63.99rem)').matches)$('reader').scrollIntoView({behavior:'smooth'})}
+function reader(){const el=$('reader'),r=S.poems.find(p=>Number(p.id)===S.sel);if(!r)return;el.replaceChildren();el.className='';
+  const h=document.createElement('h3');h.textContent=r.title;h.style.fontSize='22px';
+  const m=document.createElement('p');m.className='mute';m.textContent=[r.written?f.day(r.written)+', 2026':null,r.words!=null?f.int(r.words)+' words':null,r.mood_label].filter(Boolean).join(' · ');
+  const pre=document.createElement('pre');pre.textContent=r.text||'';el.append(h,m,pre);el.scrollTop=0}
+
+$('q').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();table()});
+$('refresh').onclick=load;
+$('signout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('gate-form').addEventListener('submit',async e=>{e.preventDefault();const em=e.target.email.value.trim().toLowerCase(),pw=e.target.password.value;msg.textContent='Signing in…';
+  if(pw){const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error){msg.textContent=error.message;return}msg.textContent='';load()}
+  else{const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.href.split('#')[0],shouldCreateUser:false}});msg.textContent=error?error.message:'Check your email for a sign-in link.'}});
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&page.hidden)load()});
+load();
+</script>
+</body>
+</html>

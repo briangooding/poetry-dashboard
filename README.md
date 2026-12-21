@@ -36,6 +36,14 @@ https://briangooding.github.io/poetry-dashboard/ (sign-in required; the poems lo
 - Draft marks are text patterns: `~~` struck words, short `[bracketed]` asides (not links), and a leftover `??`. The hour comes from a footer line like `MM.DD.YY HH:MM / place` after the poem's `---`.
 - Your last choice of tags and filters is remembered in this browser. Open `tags.html#send` to start on a given tag.
 
+### Mae Rim–Krabi notebook
+
+`mae-rim-krabi.html` shows the Mae Rim–Krabi 2026 notebook: poems and mood by week, correlations, places, themes, tag pairs, and a searchable list with a reader. It opens at `https://briangooding.github.io/poetry-dashboard/mae-rim-krabi.html` and uses the same sign-in as the other pages.
+
+- Each time it opens (and when you click **Refresh**) it calls the database function `public.mae_rim_krabi_dashboard()`, which reads `dashboard.poems_enriched` and `dashboard.notebook_sections` live. There is no data file to update when poems sync.
+- The function only returns data for the owner's account; anyone else sees the sign-in box.
+- It has a light/dark switch (light by default, remembered in this browser).
+
 ## How to use
 
 ### How the password works
