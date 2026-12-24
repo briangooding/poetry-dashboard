@@ -45,7 +45,7 @@ https://briangooding.github.io/poetry-dashboard/ (sign-in required; the poems lo
 - It has a light/dark switch (light by default, remembered in this browser).
 
 ## How to use
-- Version 1.1.0. All six pages share one top bar (`shared.js`): page links, a notebook filter and a sun/moon light/dark switch, both remembered in this browser. A poem's notebook is its collection, or its UpNote notebook if it has none. On the Dragonfly and Mae Rim–Krabi pages, picking another notebook opens Statistics with that filter. The statistics appendices start collapsed.
+- Version 1.1.1. All six pages share one top bar (`shared.js`): page links, a notebook filter and a sun/moon light/dark switch, both remembered in this browser. A poem's notebook is its collection, or its UpNote notebook if it has none. On the Dragonfly and Mae Rim–Krabi pages, picking another notebook opens Statistics with that filter. The statistics appendices start collapsed.
 
 ### How the password works
 
