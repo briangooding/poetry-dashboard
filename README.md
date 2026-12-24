@@ -45,6 +45,7 @@ https://briangooding.github.io/poetry-dashboard/ (sign-in required; the poems lo
 - It has a light/dark switch (light by default, remembered in this browser).
 
 ## How to use
+- Version 1.0.1. The statistics, themes and inspiration pages have a sun/moon light/dark switch (`theme.js`), remembered in this browser. The statistics appendices sit at the bottom and start collapsed.
 
 ### How the password works
 
