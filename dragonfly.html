@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dragonfly Notebook Timeline</title>
+<script src="shared.js" data-notebook="[2018-2019] - dragonfly notebook"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -177,7 +178,8 @@ async function boot(){
   const {data:r,error}=await sb.rpc('dragonfly_timeline');
   if(error){gate.hidden=false;msg.textContent=error.code==='42501'?'This account cannot view the timeline.':'Could not load data: '+error.message;return}
   page.hidden=false;
-  document.getElementById('toplinks').hidden=!r.is_owner;
+  poetry.owner(r.is_owner);
+  if(r.is_owner)poetry.loadOptions(sb);
   const stale=[...r.claims_failed.map(c=>c.claim),...r.quotes_missing.map(q=>'excerpt '+q+' no longer found')];
   if(stale.length){const n=document.getElementById('stale');n.hidden=false;n.querySelector('ul').innerHTML=stale.map(s=>'<li>'+s.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</li>').join('')}
   render(r.data, r);

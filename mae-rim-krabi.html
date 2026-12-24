@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mae Rim–Krabi notebook</title>
+<script src="shared.js" data-notebook="[2026] - Mae Rim - Krabi"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{--bg:#f6f5f1;--panel:#fff;--ink:#1d2320;--mute:#5d6862;--line:#d9dcd6;--a:#1d6a66;--b:#c2631b;--c:#6a5aa8;--d:#8a7a1d;--ok:#007a2f}
@@ -70,7 +71,6 @@ input[type=search],input[type=text],input[type=password]{font:inherit;padding:6p
     <nav class="mute"><a href="index.html">Poetry statistics</a></nav>
     <div>
       <button class="btn" id="refresh" type="button">Refresh</button>
-      <button class="btn" id="theme" type="button">Dark mode</button>
       <button class="btn" id="signout" type="button">Sign out</button>
     </div>
   </div>
@@ -140,11 +140,7 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 function showTip(e,lines){tip.textContent='';lines.forEach((l,i)=>{const d=document.createElement('div');if(!i)d.style.fontWeight='700';d.textContent=l;tip.append(d)});tip.hidden=false;tip.style.left=Math.min(e.clientX+12,innerWidth-250)+'px';tip.style.top=(e.clientY+14)+'px'}
 const hideTip=()=>{tip.hidden=true};
 
-// Theme: light by default, remembered in this browser.
-function setTheme(t){document.documentElement.dataset.theme=t;$('theme').textContent=t==='dark'?'Light mode':'Dark mode';try{localStorage.setItem('mk-theme',t)}catch(e){}if(S.poems.length)draw()}
-let saved='light';try{saved=localStorage.getItem('mk-theme')||'light'}catch(e){}
-setTheme(saved);
-$('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+window.addEventListener('themechange',()=>{if(S.poems.length)draw()});
 
 // Data is fetched fresh every time the page opens (and on Refresh).
 async function load(){
@@ -157,6 +153,7 @@ async function load(){
   data.stats.forEach(r=>{(S.st[r.section]=S.st[r.section]||[]).push({ord:r.ord,...(typeof r.stat==='string'?JSON.parse(r.stat):r.stat)})});
   Object.values(S.st).forEach(a=>a.sort((x,y)=>x.ord-y.ord));
   page.hidden=false;
+  poetry.loadOptions(sb);
   $('stamp').textContent='Loaded '+new Date().toLocaleString('en-US',{hour12:false});
   draw();
 }
