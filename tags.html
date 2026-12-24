@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tag explorer</title>
+<script src="shared.js"></script>
 <style>
 /* Layout: a sticky "lens" bar (tag A, tag B, years) over a two-column board of panels; numbers in mono, words in sans, headings in a book serif. */
 :root{
@@ -201,7 +202,12 @@ if (/^#[A-Za-z0-9._~-]+$/.test(location.hash)) S.A = decodeURIComponent(location
 
 /* ---------- data ---------- */
 const sb = window.supabase.createClient('https://jblxjixgkfsejzvmbxgb.supabase.co', 'sb_publishable_x2U2s3sp-bvpIM-xG1TTtA_TJv9eNDg', { auth: { persistSession: true, autoRefreshToken: true } });
-let loading = false;
+let loading = false, ALL = null, NBROWS = [];
+function applyNotebook(){
+  const ids = poetry.notebook ? new Set(poetry.filter(NBROWS).map(r=>r.id)) : null;
+  ingest(ids ? ALL.filter(a=>ids.has(a[0])) : ALL);
+}
+poetry.onNotebook(()=>{ if(ALL){ applyNotebook(); render(); } });
 async function load(){
   if (loading) return; loading = true;
   $("status").textContent = "Loading…"; $("refresh").disabled = true;
@@ -209,7 +215,9 @@ async function load(){
     const { data, error } = await sb.rpc("tag_explorer");
     if (error) throw error;
     if (!Array.isArray(data) || !data.length) throw new Error("No poems were returned. This account may not have read access.");
-    ingest(data);
+    ALL = data;
+    NBROWS = await poetry.loadOptions(sb);
+    applyNotebook();
     S.loadedAt = Date.now();
     render();
   }catch(e){

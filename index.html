@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="theme.js"></script>
+<script src="shared.js"></script>
 <meta name="robots" content="noindex, nofollow">
 <title>Poetry statistics</title>
 <style>
@@ -138,20 +138,6 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
 .pz-plist button:hover, .pz-plist button:focus-visible { background: color-mix(in srgb, var(--color-fg) 5%, transparent); }
 .pz-plist button span { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; flex: none; }
-#auth { position: relative; }
-#auth > .theme-btn { position: absolute; top: 16px; right: 16px; }
-.topbar .meta, .topbar .acts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.topbar .theme-btn { order: 1; }
-@media (max-width: 600px) {
-  .topbar { display: grid; grid-template-columns: 1fr 40px; gap: 8px; margin-bottom: 20px; }
-  .topbar .nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; grid-area: 1 / 1; }
-  .topbar .nav a { display: flex; align-items: center; justify-content: center; height: 40px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-panel); color: var(--color-fg); text-decoration: none; font-size: 13px; text-align: center; }
-  .topbar .theme-btn { grid-area: 1 / 2; width: 40px; height: 40px; }
-  .topbar .acts { grid-area: 2 / 1 / 3 / 3; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .topbar .acts .btn { height: 40px; }
-  .topbar .meta { grid-area: 3 / 1 / 4 / 3; flex-direction: column; gap: 2px; text-align: center; overflow-wrap: anywhere; }
-}
 .pz-appx summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; padding: var(--cds-pad-md) var(--cds-pad-lg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
 .pz-appx summary::-webkit-details-marker { display: none; }
 .pz-appx summary::before { content: ""; flex: none; width: 7px; height: 7px; border: solid var(--color-fg-muted); border-width: 2px 2px 0 0; transform: rotate(45deg); transition: transform .15s; }
@@ -167,13 +153,14 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
   .pz-kpi .val { font-size: 26px; white-space: nowrap; }
   .pz-card { padding: var(--cds-pad-md); }
 }
+.nb-filtered .nb-all { display: none; }
+.pz-none::before { display: none; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body>
 <div id="auth" hidden>
-  <button class="btn theme-btn" type="button"></button>
   <form id="login" autocomplete="on">
     <h1>Poetry statistics</h1>
     <p>Sign in with your Supabase account for the poetry project.</p>
@@ -194,7 +181,7 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
 </div>
 <div id="app" hidden>
   <div class="wrap">
-    <div class="topbar"><span class="nav"><a href="themes.html">Themes by quarter</a><a href="inspiration.html">Inspiration map</a></span><button class="btn theme-btn" type="button"></button><span class="meta"><span id="stamp"></span><span id="who"></span></span><span class="acts"><button class="btn" id="refresh" type="button">Refresh</button><button class="btn" id="logout" type="button">Sign out</button></span></div>
+    <div class="topbar"><span class="nav"><a href="themes.html">Themes by quarter</a><a href="inspiration.html">Inspiration map</a></span><span class="meta"><span id="stamp"></span><span id="who"></span></span><span class="acts"><button class="btn" id="refresh" type="button">Refresh</button><button class="btn" id="logout" type="button">Sign out</button></span></div>
     <div class="load-err" id="load-err" hidden></div>
 
 
@@ -238,7 +225,7 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
     <div class="pz-grid two">
       <div class="pz-card wide" id="card-years">
         <h3>Poems per year</h3>
-        <p class="note">By the poem's written date. 2019–2021 were the most prolific stretch.</p>
+        <p class="note">By the poem's written date. <span class="nb-all">2019–2021 were the most prolific stretch.</span></p>
         <div class="pz-chart" id="ch-years" data-source="by_year"></div>
       </div>
       <div class="pz-card" id="card-heat">
@@ -463,7 +450,7 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
       </div>
     </div>
   </details>
-  <footer class="pz-foot">Version 1.0.1</footer>
+  <footer class="pz-foot">Version 1.1.0</footer>
   <div class="pz-modal" id="poem-modal" hidden>
     <div class="pz-modal-box" role="dialog" data-source="poem" aria-modal="true" aria-labelledby="pm-title">
       <button type="button" class="pz-modal-close" id="pm-close" aria-label="Close">×</button>
@@ -702,7 +689,7 @@ dash.calc('highlights', {
   description: 'Peak year, most common hour, country with the most poems written, and most-tagged theme.',
   inputs: ['by_year', 'hours', 'countries', 'themes'],
   fn: (by_year, hours, countries, themes) => {
-    const top = (rows, k) => rows.reduce((a, b) => b[k] > a[k] ? b : a);
+    const top = (rows, k) => rows.reduce((a, b) => b[k] > a[k] ? b : a, rows[0] || {});
     const y = top(by_year, 'poems'), h = top(hours, 'poems');
     const c = top(countries.filter(r => r.country !== 'Unknown'), 'poems');
     const t = top(themes, 'poems');
@@ -732,7 +719,11 @@ dash.calc('highlights', {
   function state(el, id) {
     const s = dash.data(id);
     el.classList.remove('dash-skeleton');
-    if (s.status === 'ok') return s.data;
+    if (s.status === 'ok') {
+      if (s.data.length) return s.data;
+      clear(el); const none = document.createElement('div'); none.className = 'pz-fail pz-none'; none.textContent = 'Nothing to chart for this notebook'; el.appendChild(none);
+      return null;
+    }
     clear(el);
     if (s.status === 'error') fail(el); else el.classList.add('dash-skeleton');
     return null;
@@ -1279,7 +1270,8 @@ const CONSTS = {"TW": "Da-an|Jhong|Danshuei|Singfuliao|Xinyi Road|ShiDa|OH CHA C
 const sb = window.supabase.createClient('https://jblxjixgkfsejzvmbxgb.supabase.co', 'sb_publishable_x2U2s3sp-bvpIM-xG1TTtA_TJv9eNDg', { auth: { persistSession: true, autoRefreshToken: true } });
 const COLS = 'id,title,source_file,tags,words,lines,notebook,collection,upnote_updated_at,last_edited,loc,loc_when,loc_head';
 const $id = (i) => document.getElementById(i);
-let loadedOnce = false;
+let loadedOnce = false, allRows = null;
+poetry.onNotebook(() => load(allRows));
 
 async function fetchAll() {
   const rows = [];
@@ -1292,13 +1284,17 @@ async function fetchAll() {
   return rows;
 }
 
-async function load() {
+async function load(cached) {
   $id('load-err').hidden = true;
   $id('refresh').disabled = true;
   if (loadedOnce) $id('stamp').textContent = 'Refreshing…'; else dash._loading();
   try {
-    const rows = await fetchAll();
-    if (!rows.length) throw new Error('No poems were returned. This account may not have read access.');
+    const all = Array.isArray(cached) ? cached : await fetchAll();
+    if (!all.length) throw new Error('No poems were returned. This account may not have read access.');
+    allRows = all;
+    poetry.options(all);
+    const rows = poetry.filter(all);
+    document.body.classList.toggle('nb-filtered', !!poetry.notebook);
     const ds = computeDatasets(rows, CONSTS);
     dash._set(ds);
     // Only the two featured poems need their full text up front.
@@ -1311,7 +1307,7 @@ async function load() {
       dash._emit();
     }
     loadedOnce = true;
-    $id('stamp').textContent = `${rows.length.toLocaleString()} poems loaded ${new Date().toLocaleString()}`;
+    $id('stamp').textContent = `${rows.length.toLocaleString()} poems${poetry.notebook ? ' in this notebook' : ''} loaded ${new Date().toLocaleString()}`;
   } catch (e) {
     console.error(e);
     $id('load-err').textContent = 'Could not load poems from Supabase: ' + (e.message || e);
@@ -1340,8 +1336,8 @@ $id('login').addEventListener('submit', async (ev) => {
   $id('password').value = '';
   show(true, data.user?.email); load();
 });
-$id('logout').addEventListener('click', async () => { await sb.auth.signOut(); loadedOnce = false; dash._loading(); show(false); });
-$id('refresh').addEventListener('click', load);
+$id('logout').addEventListener('click', async () => { await sb.auth.signOut(); loadedOnce = false; allRows = null; dash._loading(); show(false); });
+$id('refresh').addEventListener('click', () => load());
 const textCache = new Map();
 window.fetchPoem = async (id) => {
   id = Number(id);

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="theme.js"></script>
+<script src="shared.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Inspiration map</title>
@@ -134,12 +134,6 @@ svg text{font-family:var(--mono);fill:var(--muted)}
 footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);padding-top:16px;max-width:80ch}
 @media (max-width:780px){.field{grid-template-columns:1fr}.reader{padding:20px}.reader pre{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.dot{transition:none}.live[data-s="busy"] .dotst{animation:none}}
-.theme-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;cursor:pointer;color:var(--fg);background:var(--panel);border:1px solid var(--rule);border-radius:8px}
-#auth{position:relative}
-#auth>.theme-btn{position:absolute;top:16px;right:16px}
-.theme-btn svg{width:18px;height:18px;flex:none}
-.topbar>a:first-child{margin-right:auto}
-@media (max-width:600px){.topbar>#who{order:3;width:100%;text-align:center;overflow-wrap:anywhere}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -147,7 +141,6 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);padd
 
 
 <div id="auth" hidden>
-  <button class="btn theme-btn" type="button"></button>
   <form id="login" autocomplete="on">
     <h1>Inspiration map</h1>
     <p>Sign in with your Supabase account for the poetry project.</p>
@@ -161,7 +154,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);padd
 </div>
 <div id="app" hidden>
 <div class="wrap">
-<div class="topbar"><a href="./">Poetry statistics</a><span id="who"></span><button class="btn theme-btn" type="button"></button><button class="btn" id="logout" type="button">Sign out</button></div>
+<div class="topbar"><a href="./">Poetry statistics</a><span id="who"></span><button class="btn" id="logout" type="button">Sign out</button></div>
 <header>
   <div class="eyebrow" id="eyebrow">Loading your poems…</div>
   <h1>Where the poems <em>come alive</em></h1>
@@ -249,7 +242,7 @@ function aggregate(rows){
   POEMS=rows.map(r=>({id:r[0],title:r[1]||'(untitled)',yr:r[2],col:r[3],tags:r[4]||[],o:+r[5],c:+r[6],f:+r[7]}));
   const total=rows.length?rows[0][8]:0;
   const grp=(keyFn,min)=>{const m=new Map();POEMS.forEach(p=>{[].concat(keyFn(p)).forEach(k=>{if(k==null)return;const g=m.get(k)||{n:0,o:0,c:0,f:0};g.n++;g.o+=p.o;g.c+=p.c;g.f+=p.f;m.set(k,g)})});return[...m].filter(([,g])=>g.n>=min).map(([k,g])=>[k,g.n,r1(g.o/g.n),r1(g.c/g.n),r1(g.f/g.n)])};
-  const tags=grp(p=>p.tags,35).sort((a,b)=>b[1]-a[1]);
+  const tags=grp(p=>p.tags,poetry.notebook?5:35).sort((a,b)=>b[1]-a[1]);
   const cols=grp(p=>p.col,5).sort((a,b)=>a[0].localeCompare(b[0])).map(c=>[colName(c[0]),c[1],c[2],c[3],c[4],c[0]]);
   const years=grp(p=>p.yr,1).filter(y=>y[0]>=1990&&y[0]<=new Date().getFullYear()).sort((a,b)=>a[0]-b[0]);
   const peaks=[...POEMS].sort((a,b)=>(b.o+b.c+b.f)-(a.o+a.c+a.f)).slice(0,8).map(p=>[p.id,p.title,p.yr,Math.round(p.o),Math.round(p.c),Math.round(p.f)]);
@@ -467,21 +460,30 @@ async function fetchAll(){
   }
   return rows;
 }
-let running=false,loadedOnce=false;
+let running=false,loadedOnce=false,ALL=null;
+// Scores stay relative to your whole body of work; the filter only picks which poems are shown.
+function applyNotebook(){
+  const ids=new Set(poetry.filter(ALL.rows).map(r=>r.id)),shown=ALL.scored.filter(s=>ids.has(s[0]));
+  const total=poetry.notebook?ids.size:(ALL.scored[0]||[])[8];
+  aggregate(shown.map(s=>[...s.slice(0,8),total]));
+  S.total=total||0;
+  const years=poetry.filter(ALL.rows).map(r=>r.written&&+String(r.written).slice(0,4)).filter(y=>y&&y<=new Date().getFullYear());
+  $('eyebrow').textContent=[`${S.total.toLocaleString()} poems`,years.length?`${Math.min(...years)}–${Math.max(...years)}`:'',`${S.scored.toLocaleString()} long enough to score`].filter(Boolean).join(' · ');
+}
+poetry.onNotebook(()=>{if(!ALL)return;applyNotebook();$('detail').innerHTML='';all();
+  $('livemsg').textContent=`${S.scored.toLocaleString()} of ${S.total.toLocaleString()} poems shown.`});
 async function load(){
   if(running)return;running=true;$('rerun').disabled=true;
   setLive('busy','Loading poems from your poetry database…');
   try{
     const rows=await fetchAll();
     if(!rows.length)throw new Error('No poems were returned. This account may not have read access.');
-    TEXT.clear();rows.forEach(r=>TEXT.set(r.id,r));
+    poetry.options(rows);TEXT.clear();rows.forEach(r=>TEXT.set(r.id,r));
     setLive('busy','Scoring every poem…');
     await new Promise(r=>setTimeout(r,20));
     const scored=scorePoems(rows);
     if(!scored.length)throw new Error('None of the poems were long enough to score.');
-    aggregate(scored);loadedOnce=true;
-    const years=rows.map(r=>r.written&&+String(r.written).slice(0,4)).filter(y=>y&&y<=new Date().getFullYear());
-    $('eyebrow').textContent=`${S.total.toLocaleString()} poems · ${Math.min(...years)}–${Math.max(...years)} · ${S.scored.toLocaleString()} long enough to score`;
+    ALL={rows,scored};applyNotebook();loadedOnce=true;
     setLive('live',`Scored ${new Date().toLocaleString([], {dateStyle:'medium',timeStyle:'short'})} · ${S.scored.toLocaleString()} of ${S.total.toLocaleString()} poems.`);
     all();
   }catch(e){console.error(e);setLive('warn','Could not load poems from Supabase: '+(e.message||e))}
