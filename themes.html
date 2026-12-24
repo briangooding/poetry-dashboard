@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
 <meta name="robots" content="noindex, nofollow">
 <title>Themes by quarter</title>
 <style>
@@ -21,13 +22,11 @@
   --cds-radius: 10px; --cds-dur-slow: .4s;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+:root[data-theme="dark"] {
     --color-bg: #1b1a18; --color-panel: #24231f; --color-fg: #ecebe6; --color-fg-muted: #a39f95;
     --color-border-line: #36342f; --cds-border: #3d3b35; --cds-chart-axis: #4a4741; --cds-chart-grid: #2f2d29;
     --cds-chart-muted: #5a5750; --cds-surface-popover: #2c2b27; --cds-text-secondary: #a39f95; --skel: #2f2d29;
     --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.5); color-scheme: dark;
-  }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
@@ -126,12 +125,28 @@ table.t th { font-weight: var(--cds-font-weight-medium); }
 table.t td.n, table.t th.n { text-align: right; }
 table.t td.m { color: var(--color-fg-muted); font-size: 12px; }
 @media (max-width: 640px) { table.t .hide-narrow, table.t td.n .m { display: none; } table.t th, table.t td { padding: 6px 6px; } }
+
+.theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; flex: none; }
+#auth { position: relative; }
+#auth > .theme-btn { position: absolute; top: 16px; right: 16px; }
+.topbar .meta, .topbar .acts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.topbar .theme-btn { order: 1; }
+@media (max-width: 600px) {
+  .topbar { display: grid; grid-template-columns: 1fr 40px; gap: 8px; margin-bottom: 20px; }
+  .topbar .nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; grid-area: 1 / 1; }
+  .topbar .nav a { display: flex; align-items: center; justify-content: center; height: 40px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-panel); color: var(--color-fg); text-decoration: none; font-size: 13px; text-align: center; }
+  .topbar .theme-btn { grid-area: 1 / 2; width: 40px; height: 40px; }
+  .topbar .acts { grid-area: 2 / 1 / 3 / 3; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .topbar .acts .btn { height: 40px; }
+  .topbar .meta { grid-area: 3 / 1 / 4 / 3; flex-direction: column; gap: 2px; text-align: center; overflow-wrap: anywhere; }
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body>
 <div id="auth" hidden>
+  <button class="btn theme-btn" type="button"></button>
   <form id="login" autocomplete="on">
     <h1>Themes by quarter</h1>
     <p>Sign in with your Supabase account for the poetry project.</p>
@@ -152,7 +167,7 @@ table.t td.m { color: var(--color-fg-muted); font-size: 12px; }
 </div>
 <div id="app" hidden>
   <div class="wrap">
-    <div class="topbar"><span class="nav"><a href="index.html">Statistics</a><a href="inspiration.html">Inspiration map</a></span><span id="stamp"></span><span id="who"></span><button class="btn" id="refresh" type="button">Refresh</button><button class="btn" id="logout" type="button">Sign out</button></div>
+    <div class="topbar"><span class="nav"><a href="index.html">Statistics</a><a href="inspiration.html">Inspiration map</a></span><button class="btn theme-btn" type="button"></button><span class="meta"><span id="stamp"></span><span id="who"></span></span><span class="acts"><button class="btn" id="refresh" type="button">Refresh</button><button class="btn" id="logout" type="button">Sign out</button></span></div>
     <div class="load-err" id="load-err" hidden></div>
 
 <h1 class="title">Themes by quarter</h1>
@@ -193,9 +208,14 @@ table.t td.m { color: var(--color-fg-muted); font-size: 12px; }
   </div>
 </div>
 <script>
-const COLORS = matchMedia('(prefers-color-scheme: dark)').matches
-  ? ['#6ea8e0', '#e39a5b', '#5fbf8d', '#d9789b', '#a88be0', '#c9b25a', '#56c1cc', '#e07f62']
-  : ['#2f6fb0', '#c96f22', '#2f8f5f', '#b5466e', '#7356b0', '#8f7a1f', '#1f8f9b', '#c0573a'];
+const PALETTES = { dark: ['#6ea8e0', '#e39a5b', '#5fbf8d', '#d9789b', '#a88be0', '#c9b25a', '#56c1cc', '#e07f62'],
+  light: ['#2f6fb0', '#c96f22', '#2f8f5f', '#b5466e', '#7356b0', '#8f7a1f', '#1f8f9b', '#c0573a'] };
+const COLORS = PALETTES[document.documentElement.dataset.theme].slice();
+window.addEventListener('themechange', () => {
+  COLORS.splice(0, COLORS.length, ...PALETTES[document.documentElement.dataset.theme]);
+  document.querySelectorAll('.pz-ramp').forEach(el => el.replaceChildren());
+  window.dash._emit();
+});
 window.__standalone = true;
 window.dash = {
   colors: COLORS, _status: 'loading', _data: {}, _calcs: {}, _cbs: [],

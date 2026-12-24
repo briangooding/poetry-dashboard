@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
 <meta name="robots" content="noindex, nofollow">
 <title>Poetry statistics</title>
 <style>
@@ -21,13 +22,11 @@
   --cds-radius: 10px; --cds-dur-slow: .4s;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+:root[data-theme="dark"] {
     --color-bg: #1b1a18; --color-panel: #24231f; --color-fg: #ecebe6; --color-fg-muted: #a39f95;
     --color-border-line: #36342f; --cds-border: #3d3b35; --cds-chart-axis: #4a4741; --cds-chart-grid: #2f2d29;
     --cds-chart-muted: #5a5750; --cds-surface-popover: #2c2b27; --cds-text-secondary: #a39f95; --skel: #2f2d29;
     --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.5); color-scheme: dark;
-  }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
@@ -138,12 +137,43 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
 .pz-plist button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; justify-content: space-between; gap: var(--cds-gap-md); padding: var(--cds-pad-xs) 2px; border-bottom: 1px solid var(--color-border-line); font-size: var(--cds-font-size-body); }
 .pz-plist button:hover, .pz-plist button:focus-visible { background: color-mix(in srgb, var(--color-fg) 5%, transparent); }
 .pz-plist button span { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; flex: none; }
+#auth { position: relative; }
+#auth > .theme-btn { position: absolute; top: 16px; right: 16px; }
+.topbar .meta, .topbar .acts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.topbar .theme-btn { order: 1; }
+@media (max-width: 600px) {
+  .topbar { display: grid; grid-template-columns: 1fr 40px; gap: 8px; margin-bottom: 20px; }
+  .topbar .nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; grid-area: 1 / 1; }
+  .topbar .nav a { display: flex; align-items: center; justify-content: center; height: 40px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-panel); color: var(--color-fg); text-decoration: none; font-size: 13px; text-align: center; }
+  .topbar .theme-btn { grid-area: 1 / 2; width: 40px; height: 40px; }
+  .topbar .acts { grid-area: 2 / 1 / 3 / 3; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .topbar .acts .btn { height: 40px; }
+  .topbar .meta { grid-area: 3 / 1 / 4 / 3; flex-direction: column; gap: 2px; text-align: center; overflow-wrap: anywhere; }
+}
+.pz-appx summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; padding: var(--cds-pad-md) var(--cds-pad-lg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.pz-appx summary::-webkit-details-marker { display: none; }
+.pz-appx summary::before { content: ""; flex: none; width: 7px; height: 7px; border: solid var(--color-fg-muted); border-width: 2px 2px 0 0; transform: rotate(45deg); transition: transform .15s; }
+.pz-appx[open] summary::before { transform: rotate(135deg); }
+.pz-appx summary h2 { margin: 0; font-size: var(--cds-font-size-body); line-height: 1.4; }
+.pz-appx[open] summary { margin-bottom: var(--cds-gap-sm); }
+.pz-appx + .pz-appx { margin-top: -6px; }
+.pz-foot { text-align: center; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+@media (max-width: 600px) {
+  .pz-head { text-align: center; }
+  .pz-kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pz-kpi { text-align: center; padding: var(--cds-pad-md) 8px; display: flex; flex-direction: column; justify-content: center; }
+  .pz-kpi .val { font-size: 26px; white-space: nowrap; }
+  .pz-card { padding: var(--cds-pad-md); }
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body>
 <div id="auth" hidden>
+  <button class="btn theme-btn" type="button"></button>
   <form id="login" autocomplete="on">
     <h1>Poetry statistics</h1>
     <p>Sign in with your Supabase account for the poetry project.</p>
@@ -164,7 +194,7 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
 </div>
 <div id="app" hidden>
   <div class="wrap">
-    <div class="topbar"><span class="nav"><a href="themes.html">Themes by quarter</a><a href="inspiration.html">Inspiration map</a></span><span id="stamp"></span><span id="who"></span><button class="btn" id="refresh" type="button">Refresh</button><button class="btn" id="logout" type="button">Sign out</button></div>
+    <div class="topbar"><span class="nav"><a href="themes.html">Themes by quarter</a><a href="inspiration.html">Inspiration map</a></span><button class="btn theme-btn" type="button"></button><span class="meta"><span id="stamp"></span><span id="who"></span></span><span class="acts"><button class="btn" id="refresh" type="button">Refresh</button><button class="btn" id="logout" type="button">Sign out</button></span></div>
     <div class="load-err" id="load-err" hidden></div>
 
 
@@ -200,25 +230,6 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
           <p class="pz-latest-body" id="updated-body"></p>
           <div class="pz-latest-tags" id="updated-tags"></div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="pz-sec" id="appendix">
-    <h2>Appendix A: poems without a location<span id="unloc-total"></span></h2>
-    <div class="pz-card" id="card-unlocated">
-      <p class="note" style="margin-top:0">Every poem counted as Unknown in "Where poems were written": <b data-source="unlocated_counts" data-field="poems" data-where="reason=No%20location%20line">—</b> have no location line under the date, and <b data-source="unlocated_counts" data-field="poems" data-where="reason=Location%20not%20recognized">—</b> have one that doesn't name a place I could match to a country.</p>
-      <div class="pz-tools"><input type="search" id="unloc-q" placeholder="Search titles, dates or notebooks" aria-label="Search poems without a location"><span class="cnt" id="unloc-cnt"></span></div>
-      <div class="pz-tablebox">
-        <table class="pz-table" id="tbl-unlocated" data-source="unlocated" data-row-key="id">
-          <thead><tr>
-            <th data-field="title"><button type="button" data-k="title">Title</button></th>
-            <th data-field="written"><button type="button" data-k="written">Written</button></th>
-            <th data-field="filed_in" class="hide-narrow hide-mid"><button type="button" data-k="filed_in">Collection or notebook</button></th>
-            <th data-field="reason"><button type="button" data-k="reason">Why unknown</button></th>
-          </tr></thead>
-          <tbody></tbody>
-        </table>
       </div>
     </div>
   </section>
@@ -282,9 +293,27 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
       </div>
     </div>
   </section>
+  <details class="pz-sec pz-appx" id="appendix">
+    <summary><h2>Appendix A: poems without a location<span id="unloc-total"></span></h2></summary>
+    <div class="pz-card" id="card-unlocated">
+      <p class="note" style="margin-top:0">Every poem counted as Unknown in "Where poems were written": <b data-source="unlocated_counts" data-field="poems" data-where="reason=No%20location%20line">—</b> have no location line under the date, and <b data-source="unlocated_counts" data-field="poems" data-where="reason=Location%20not%20recognized">—</b> have one that doesn't name a place I could match to a country.</p>
+      <div class="pz-tools"><input type="search" id="unloc-q" placeholder="Search titles, dates or notebooks" aria-label="Search poems without a location"><span class="cnt" id="unloc-cnt"></span></div>
+      <div class="pz-tablebox">
+        <table class="pz-table" id="tbl-unlocated" data-source="unlocated" data-row-key="id">
+          <thead><tr>
+            <th data-field="title"><button type="button" data-k="title">Title</button></th>
+            <th data-field="written"><button type="button" data-k="written">Written</button></th>
+            <th data-field="filed_in" class="hide-narrow hide-mid"><button type="button" data-k="filed_in">Collection or notebook</button></th>
+            <th data-field="reason"><button type="button" data-k="reason">Why unknown</button></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </details>
 
-  <section class="pz-sec" id="appendix-revisit">
-    <h2>Appendix B: poems tagged "revisit"<span id="rev-total"></span></h2>
+  <details class="pz-sec pz-appx" id="appendix-revisit">
+    <summary><h2>Appendix B: poems tagged "revisit"<span id="rev-total"></span></h2></summary>
     <div class="pz-card" id="card-revisit">
       <p class="note" style="margin-top:0">Every poem tagged "revisit", by the date in its title.</p>
       <div class="pz-tools"><input type="search" id="rev-q" placeholder="Search titles, dates, places or notebooks" aria-label="Search poems to revisit"><span class="cnt" id="rev-cnt"></span></div>
@@ -300,10 +329,10 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
         </table>
       </div>
     </div>
-  </section>
+  </details>
 
-  <section class="pz-sec" id="appendix-brief">
-    <h2>Appendix C: poems tagged "brief"<span id="brf-total"></span></h2>
+  <details class="pz-sec pz-appx" id="appendix-brief">
+    <summary><h2>Appendix C: poems tagged "brief"<span id="brf-total"></span></h2></summary>
     <div class="pz-card" id="card-brief">
       <p class="note" style="margin-top:0">Every poem tagged "brief", by the date in its title.</p>
       <div class="pz-tools"><input type="search" id="brf-q" placeholder="Search titles, dates, places or notebooks" aria-label="Search brief poems"><span class="cnt" id="brf-cnt"></span></div>
@@ -319,10 +348,10 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
         </table>
       </div>
     </div>
-  </section>
+  </details>
 
-  <section class="pz-sec" id="appendix-collection">
-    <h2>Appendix D: poems tagged "collection"<span id="coll-total"></span></h2>
+  <details class="pz-sec pz-appx" id="appendix-collection">
+    <summary><h2>Appendix D: poems tagged "collection"<span id="coll-total"></span></h2></summary>
     <div class="pz-card" id="card-collection">
       <p class="note" style="margin-top:0">Every poem tagged "collection", by the date in its title.</p>
       <div class="pz-tools"><input type="search" id="coll-q" placeholder="Search titles, dates, places or notebooks" aria-label="Search poems tagged "collection""><span class="cnt" id="coll-cnt"></span></div>
@@ -338,10 +367,10 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
         </table>
       </div>
     </div>
-  </section>
+  </details>
 
-  <section class="pz-sec" id="appendix-unfinished">
-    <h2>Appendix E: poems tagged "not-finished"<span id="unf-total"></span></h2>
+  <details class="pz-sec pz-appx" id="appendix-unfinished">
+    <summary><h2>Appendix E: poems tagged "not-finished"<span id="unf-total"></span></h2></summary>
     <div class="pz-card" id="card-unfinished">
       <p class="note" style="margin-top:0">Every poem tagged "not-finished", by the date in its title.</p>
       <div class="pz-tools"><input type="search" id="unf-q" placeholder="Search titles, dates, places or notebooks" aria-label="Search poems tagged "not-finished""><span class="cnt" id="unf-cnt"></span></div>
@@ -357,10 +386,10 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
         </table>
       </div>
     </div>
-  </section>
+  </details>
 
-  <section class="pz-sec" id="appendix-poets">
-    <h2>Appendix F: poems tagged "referencing-poets"<span id="pts-total"></span></h2>
+  <details class="pz-sec pz-appx" id="appendix-poets">
+    <summary><h2>Appendix F: poems tagged "referencing-poets"<span id="pts-total"></span></h2></summary>
     <div class="pz-card" id="card-poets">
       <p class="note" style="margin-top:0">Every poem tagged "referencing-poets", by the date in its title.</p>
       <div class="pz-tools"><input type="search" id="pts-q" placeholder="Search titles, dates, places or notebooks" aria-label="Search poems tagged referencing-poets"><span class="cnt" id="pts-cnt"></span></div>
@@ -376,10 +405,10 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
         </table>
       </div>
     </div>
-  </section>
+  </details>
 
-  <section class="pz-sec" id="appendix-second">
-    <h2>Appendix G: poems tagged "second-pass"<span id="sec-total"></span></h2>
+  <details class="pz-sec pz-appx" id="appendix-second">
+    <summary><h2>Appendix G: poems tagged "second-pass"<span id="sec-total"></span></h2></summary>
     <div class="pz-card" id="card-second">
       <p class="note" style="margin-top:0">Every poem tagged "second-pass", by the date in its title.</p>
       <div class="pz-tools"><input type="search" id="sec-q" placeholder="Search titles, dates, places or notebooks" aria-label="Search poems tagged second-pass"><span class="cnt" id="sec-cnt"></span></div>
@@ -395,10 +424,10 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
         </table>
       </div>
     </div>
-  </section>
+  </details>
 
-  <section class="pz-sec" id="appendix-untagged">
-    <h2>Appendix H: poems with no tags besides the year tag<span id="unt-total"></span></h2>
+  <details class="pz-sec pz-appx" id="appendix-untagged">
+    <summary><h2>Appendix H: poems with no tags besides the year tag<span id="unt-total"></span></h2></summary>
     <div class="pz-card" id="card-untagged">
       <p class="note" style="margin-top:0">Every poem whose only tag is its year tag (for example "2014"), by the date in its title.</p>
       <div class="pz-tools"><input type="search" id="unt-q" placeholder="Search titles, dates, places or notebooks" aria-label="Search poems with no tags besides the year tag"><span class="cnt" id="unt-cnt"></span></div>
@@ -414,10 +443,10 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
         </table>
       </div>
     </div>
-  </section>
+  </details>
 
-  <section class="pz-sec" id="appendix-yearonly">
-    <h2>Appendix I: poems dated by year only<span id="yro-total"></span></h2>
+  <details class="pz-sec pz-appx" id="appendix-yearonly">
+    <summary><h2>Appendix I: poems dated by year only<span id="yro-total"></span></h2></summary>
     <div class="pz-card" id="card-yearonly">
       <p class="note" style="margin-top:0">Every poem whose location line gives only a year (for example "2005 / Texas") instead of a full date. Add the full date in UpNote where you know it.</p>
       <div class="pz-tools"><input type="search" id="yro-q" placeholder="Search titles, dates, places or notebooks" aria-label="Search poems dated by year only"><span class="cnt" id="yro-cnt"></span></div>
@@ -433,7 +462,8 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
         </table>
       </div>
     </div>
-  </section>
+  </details>
+  <footer class="pz-foot">Version 1.0.1</footer>
   <div class="pz-modal" id="poem-modal" hidden>
     <div class="pz-modal-box" role="dialog" data-source="poem" aria-modal="true" aria-labelledby="pm-title">
       <button type="button" class="pz-modal-close" id="pm-close" aria-label="Close">×</button>
@@ -451,9 +481,14 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
   </div>
 </div>
 <script>
-const COLORS = matchMedia('(prefers-color-scheme: dark)').matches
-  ? ['#6ea8e0', '#e39a5b', '#5fbf8d', '#d9789b', '#a88be0', '#c9b25a', '#56c1cc', '#e07f62']
-  : ['#2f6fb0', '#c96f22', '#2f8f5f', '#b5466e', '#7356b0', '#8f7a1f', '#1f8f9b', '#c0573a'];
+const PALETTES = { dark: ['#6ea8e0', '#e39a5b', '#5fbf8d', '#d9789b', '#a88be0', '#c9b25a', '#56c1cc', '#e07f62'],
+  light: ['#2f6fb0', '#c96f22', '#2f8f5f', '#b5466e', '#7356b0', '#8f7a1f', '#1f8f9b', '#c0573a'] };
+const COLORS = PALETTES[document.documentElement.dataset.theme].slice();
+window.addEventListener('themechange', () => {
+  COLORS.splice(0, COLORS.length, ...PALETTES[document.documentElement.dataset.theme]);
+  document.querySelectorAll('.pz-ramp').forEach(el => el.replaceChildren());
+  window.dash._emit();
+});
 window.__standalone = true;
 window.dash = {
   colors: COLORS, _status: 'loading', _data: {}, _calcs: {}, _cbs: [],
@@ -684,11 +719,11 @@ dash.calc('highlights', {
   const famColor = (f) => dash.colors[Math.max(0, FAMILIES.indexOf(f)) % dash.colors.length];
   // The palette's eight hues go to the eight main countries; two extra hues (pink, lavender) cover
   // Colombia and El Salvador, stepped lighter in dark mode. Bars are labeled, so color is never the only cue.
-  const EXTRA_HUES = matchMedia('(prefers-color-scheme: dark)').matches ? ['#f2a6c6', '#c9a0ec'] : ['#e07fa8', '#b07ad0'];
+  const extraHues = () => document.documentElement.dataset.theme === 'dark' ? ['#f2a6c6', '#c9a0ec'] : ['#e07fa8', '#b07ad0'];
   const ctyColor = (c) => {
     const i = COUNTRIES.indexOf(c), n = dash.colors.length;
     if (c === 'Unknown' || c === 'In transit' || i < 0) return 'var(--cds-chart-muted)';
-    return i < n ? dash.colors[i] : (EXTRA_HUES[i - n] || 'var(--cds-chart-muted)');
+    return i < n ? dash.colors[i] : (extraHues()[i - n] || 'var(--cds-chart-muted)');
   };
 
   const $ = (id) => document.getElementById(id);
@@ -991,6 +1026,7 @@ dash.calc('highlights', {
       const k = b.dataset.k;
       st.dir = st.key === k ? -st.dir : 1; st.key = k; draw();
     }));
+    document.querySelector(`#${cfg.table}`).closest('details').addEventListener('toggle', draw);
     function draw() {
       const s = dash.data(cfg.source);
       const body = document.querySelector(`#${cfg.table} tbody`);
@@ -1037,7 +1073,7 @@ dash.calc('highlights', {
       // Show five rows at a time; scroll for the rest.
       requestAnimationFrame(() => {
         const head = box.querySelector('thead'), trs = body.querySelectorAll('tr');
-        if (!trs.length) return;
+        if (!trs.length || !box.offsetParent) return; // closed appendix: measured when opened
         let h = head ? head.getBoundingClientRect().height : 0;
         for (let i = 0; i < Math.min(5, trs.length); i++) h += trs[i].getBoundingClientRect().height;
         box.style.maxHeight = Math.ceil(h) + 'px';
