@@ -106,7 +106,9 @@
 
     var bar = el('div', 'ps-bar'), links = el('nav', 'ps-links'), tools = el('div', 'ps-tools'), acts = el('span', 'ps-acts'), meta = el('div', 'ps-meta');
     var here = location.pathname.split('/').pop() || 'index.html';
-    PAGES.forEach(function (p) { var a = el('a'); a.href = p[0]; a.textContent = p[1]; if (p[0] === here) a.setAttribute('aria-current', 'page'); links.appendChild(a); });
+    PAGES.forEach(function (p) { var a = el('a'); a.href = p[0]; a.textContent = p[1]; if (p[0] === here) a.setAttribute('aria-current', 'page'); links.appendChild(a);
+      // Choosing Statistics from the bar always starts on the whole archive.
+      if (p[0] === 'index.html') a.addEventListener('click', function () { value = ''; store(NB, ''); }); });
     select = el('select', 'ps-nb'); select.setAttribute('aria-label', 'Filter by notebook');
     select.add(new Option(fixed || 'All notebooks', fixed || ''));
     select.addEventListener('change', function () {
