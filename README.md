@@ -42,12 +42,16 @@ https://briangooding.github.io/poetry-dashboard/ (sign-in required; the poems lo
 
 - Each time it opens (and when you click **Refresh**) it calls the database function `public.mae_rim_krabi_dashboard()`, which reads `dashboard.poems_enriched` and `dashboard.notebook_sections` live. There is no data file to update when poems sync.
 - The written analysis and excerpts are stored in `analysis.page_text` and returned by `public.mae_rim_krabi_story()`, so no poem text sits in this public repo.
-- In the top bar, the two notebook close readings (Dragonfly Notebook and Mae Rim–Krabi) have their own faint background colors.
+- In the top bar, the notebook close readings are in their own **Notebook analyses** menu.
 - The function only returns data for the owner's account; anyone else sees the sign-in box.
 - It has a light/dark switch (light by default, remembered in this browser).
 
+### Other notebook analyses
+
+`notebook.html?n=<name>` shows a close reading of one notebook (first one: Vietnam 2025, `?n=vietnam-2025`): monthly charts, themes by month, stretches with excerpts, and every poem. The written text is a row in `analysis.page_text` with a `slug`; the page calls `public.notebook_story(slug)`, which answers only the owner. To add one, insert that row and add a line to `ANALYSES` in `shared.js`.
+
 ## How to use
-- Version 1.3.1. All six pages share one top bar (`shared.js`): page links, a notebook filter and a sun/moon light/dark switch, both remembered in this browser. Choosing Statistics in the bar resets the filter to All notebooks. A poem's notebook is its collection, or its UpNote notebook if it has none. On the Dragonfly Notebook and Mae Rim–Krabi pages, picking another notebook opens Statistics with that filter. The statistics appendices start collapsed.
+- Version 1.4.0. All seven pages share one top bar (`shared.js`): page links, a notebook filter and a sun/moon light/dark switch, both remembered in this browser. Choosing Statistics in the bar resets the filter to All notebooks. A poem's notebook is its collection, or its UpNote notebook if it has none. On a notebook analysis page, picking another notebook opens Statistics with that filter. The statistics appendices start collapsed.
 
 ### How the password works
 

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notebook analysis</title>
+<meta name="authorship" content="claude">
+<script src="shared.js?v=1.4.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#f6f5f1;--panel:#fff;--ink:#1d2320;--mute:#5d6862;--line:#d9dcd6;--a:#1d6a66;--b:#c2631b;--c:#6a5aa8;--d:#8a7a1d;--ok:#007a2f}
+:root[data-theme=dark]{--bg:#121816;--panel:#1b2320;--ink:#dde4df;--mute:#9aa7a0;--line:#2c3632;--a:#5cc0b6;--b:#e0a25a;--c:#a99be0;--d:#d4c35a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+h1{font:400 32px/1.15 Georgia,serif;margin:0}
+h2{font-size:20px;margin:36px 0 12px}
+h3{font-size:16px;margin:0}
+p{margin:6px 0}
+.mute{color:var(--mute);font-size:14px}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:18px}
+.tile,.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.tile b{display:block;font:400 28px Georgia,serif}
+.tile span{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:8px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-size:11px;fill:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(6rem,9rem) 1fr auto;gap:8px;align-items:center;font-size:13px;padding:2px 4px;border-radius:4px}
+.row[role=button]{cursor:pointer}
+.row[role=button]:hover,.row.on{background:var(--bg)}
+.row .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t{height:12px}.row .t i{display:block;height:100%;border-radius:3px}
+.row .v{color:var(--mute);white-space:nowrap}.row .v b{color:var(--ink);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:var(--panel);text-align:left;border-bottom:1px solid var(--line);padding:6px;cursor:pointer;color:var(--mute);white-space:nowrap}
+td{padding:6px;border-bottom:1px solid var(--line)}
+tbody tr{cursor:pointer}tbody tr:hover td,tr.sel td{background:var(--bg)}
+.num{text-align:right}
+.box{max-height:30rem;overflow:auto}
+.split{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+@media(min-width:64rem){.split{grid-template-columns:3fr 2fr}.reader{position:sticky;top:12px}}
+@media(max-width:40rem){.hide{display:none}}
+input[type=search],input[type=text],input[type=password]{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.reader{max-height:70vh;overflow:auto}
+.reader pre{font:16px/1.6 Georgia,serif;white-space:pre-wrap;margin:8px 0}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 10px;background:var(--bg);color:var(--ink);font-size:13px}
+.gate{max-width:380px;margin:16vh auto 0;padding:0 16px}
+.gate input,.gate button{display:block;width:100%;margin-top:10px}
+.gate button{background:var(--a);color:var(--bg);border:0;border-radius:6px;padding:10px;font-weight:700}
+[hidden]{display:none!important}
+.tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:5px 8px;border-radius:4px;max-width:240px}
+.corr td{text-align:center;padding:8px 4px;min-width:44px}
+.lede{font:20px/1.55 Georgia,serif;max-width:62ch;color:var(--mute);margin:16px 0 0}
+.epi{margin:24px 0 0;font:italic 18px/1.5 Georgia,serif;white-space:pre-line;border-left:2px solid var(--b);padding-left:16px}
+.foot{display:block;font:12px/1.5 system-ui,sans-serif;font-style:normal;color:var(--mute);margin-top:6px;white-space:normal}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.jump a{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:6px 10px;color:var(--a);font-size:14px;text-decoration:none}
+.note{border-left:3px solid var(--b);background:var(--panel);padding:8px 14px;font-size:14px}
+.charts{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:40rem){.charts{grid-template-columns:1fr}}
+.heatwrap{overflow-x:auto}
+table.heat{width:auto;min-width:100%;border-collapse:separate;border-spacing:2px;font-size:12px}
+table.heat th{position:static;background:none;border:0;cursor:default;font-weight:400}
+table.heat td{text-align:center;border-radius:3px;border:0;padding:4px;min-width:36px;cursor:pointer}
+table.heat td.sel{outline:2px solid var(--b)}
+.cellpoems{margin-top:12px}.cellpoems ol{list-style:none;margin:0;padding:0;columns:2 250px}.cellpoems li{break-inside:avoid;margin-bottom:10px}
+.cellpoems button{background:none;border:0;padding:0;color:var(--a);font:inherit;text-align:left}
+.era{padding:22px 0;border-bottom:1px solid var(--line)}
+.era .when{font-size:13px;color:var(--a)}
+.era h3{font:700 22px/1.2 Georgia,serif;margin:4px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:18px}
+.cols h4{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 4px}
+.quotes{display:grid;gap:14px;margin-top:18px}
+blockquote{margin:0;padding:10px 16px;background:var(--panel);border-radius:6px;font:italic 17px/1.5 Georgia,serif;white-space:pre-line}
+blockquote button{background:none;border:0;padding:0;color:var(--a);font:inherit;text-decoration:underline}
+.method li{margin-bottom:12px}
+#story-h,#sh,#th,#st,#nc,#poems-h,#how,#rd{scroll-margin-top:12px}
+.all{columns:2 260px;list-style:none;padding:0}.all li{break-inside:avoid;margin-bottom:10px}.all button{background:none;border:0;padding:0;color:var(--a);font:inherit;text-align:left}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" hidden>
+  <h1>Notebook analysis</h1>
+  <form id="gate-form">
+    <input name="email" type="text" placeholder="Email" autocomplete="username" autocapitalize="none" required>
+    <input name="password" type="password" placeholder="Password (leave blank for an email link)" autocomplete="current-password">
+    <button type="submit">Sign in</button>
+  </form>
+  <p id="gate-msg" class="mute" role="status"></p>
+</div>
+
+<div class="wrap" id="page" hidden>
+  <div class="bar"><div><button class="btn" id="signout" type="button">Sign out</button></div></div>
+  <p class="mute" id="eyebrow" style="margin-top:16px"></p>
+  <h1 id="story-h">How the poems changed</h1>
+  <p class="lede" id="story-lede"></p>
+  <blockquote class="epi" id="epi"></blockquote>
+  <div class="tiles" id="facts"></div>
+  <p class="note" id="newer" hidden></p>
+  <nav class="jump" aria-label="On this page"><a href="#sh">Shape by month</a><a href="#th">Themes</a><a href="#st">Stretches</a><a href="#nc">What never changed</a><a href="#poems-h">Every poem</a><a href="#how">How this was made</a></nav>
+  <h2 id="sh">The shape of the writing, by month</h2>
+  <p class="mute">Hover or tap a point for the value. <span id="thin"></span></p>
+  <div class="grid charts" id="charts"></div>
+  <h2 id="th">Themes, by month</h2>
+  <p class="mute">Share of each month's poems that use at least one word from the theme's word list. Darker means more. Click a cell to list its poems. These are keyword counts, so treat them as a rough gauge beside the close reading.</p>
+  <div class="heatwrap"><table class="heat" id="heat"></table></div>
+  <div class="card cellpoems" id="cellpoems" hidden></div>
+  <h2 id="st"><span id="sh-n"></span> stretches</h2>
+  <p class="mute">Style and theme for each stretch, with short excerpts and their footers. Click a title to read the whole poem.</p>
+  <div id="eras"></div>
+  <h2 id="nc">What never changed</h2>
+  <div class="grid" id="through"></div>
+  <h2 id="rd">Read a poem</h2>
+  <div class="card reader"><div id="reader" class="mute">Click a title in an excerpt, a theme list or the list of every poem.</div></div>
+  <h2 id="poems-h">Every poem</h2>
+  <ul class="all" id="all"></ul>
+  <h2 id="how">How this was made</h2>
+  <ul class="method">
+    <li>Every poem in the notebook was read in date order. The stretches and their descriptions are written text from that reading (by Claude), kept in the database table <code>analysis.page_text</code> rather than in this public page.</li>
+    <li>Poem text is everything above the footer rule, so dates, places and your notes are not counted. A note with no poem text is left out.</li>
+    <li>The numbers and theme shares are recalculated from the current poems each time the page opens. Each excerpt is checked against its poem, and a note appears if one no longer matches.</li>
+  </ul>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+// Only the publishable key is here; the database function checks the signed-in owner.
+const sb=supabase.createClient('https://jblxjixgkfsejzvmbxgb.supabase.co','sb_publishable_x2U2s3sp-bvpIM-xG1TTtA_TJv9eNDg');
+const $=id=>document.getElementById(id);
+const gate=$('gate'),page=$('page'),msg=$('gate-msg'),tip=$('tip');
+const SLUG=new URLSearchParams(location.search).get('n')||'';
+const f={int:v=>Number(v).toLocaleString('en-US'),
+  sg:v=>(v<0?'−':v>0?'+':'')+Math.abs(v).toFixed(2),
+  r:v=>(v<0?'−':'')+Math.abs(v).toFixed(2),
+  day:s=>new Date(String(s).slice(0,10)+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})};
+const NS='http://www.w3.org/2000/svg';
+const sv=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+function showTip(e,lines){tip.textContent='';lines.forEach((l,i)=>{const d=document.createElement('div');if(!i)d.style.fontWeight='700';d.textContent=l;tip.append(d)});tip.hidden=false;tip.style.left=Math.min(e.clientX+12,innerWidth-250)+'px';tip.style.top=(e.clientY+14)+'px'}
+const hideTip=()=>{tip.hidden=true};
+
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mk=(t,txt,cl)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cl)e.className=cl;return e};
+async function load(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){gate.hidden=false;page.hidden=true;return}
+  gate.hidden=true;
+  const {data,error}=await sb.rpc('notebook_story',{p_slug:SLUG});
+  if(error||!data.doc){gate.hidden=false;page.hidden=true;msg.textContent=error?(error.code==='42501'?'This account cannot view the notebook.':'Could not load data: '+error.message):'There is no analysis at this address.';return}
+  page.hidden=false;
+  poetry.loadOptions(sb);
+  const D=data.doc,P=data.poems,norm=s=>String(s).replace(/’/g,"'").toLowerCase();
+  const byId=new Map(P.map(p=>[Number(p.id),p]));
+  const avg=(a,k)=>a.reduce((s,p)=>s+Number(p[k]||0),0)/(a.length||1);
+  const missing=[];
+  const read=p=>{const el=$('reader');el.className='';el.replaceChildren(mk('h3',p.title),mk('p',[f.day(p.written)+', '+String(p.written).slice(0,4),p.words+' words'].join(' · '),'mute'),mk('pre',p.body),mk('p',p.footer||'','mute'));el.scrollTop=0;$('rd').scrollIntoView({behavior:'smooth'})};
+  const foot=q=>{const p=byId.get(q.id),s=mk('span',null,'foot');if(!p||!norm(p.body).includes(norm(q.text))){missing.push(p?p.title:'poem '+q.id)}
+    if(p){const b=mk('button',p.title);b.type='button';b.onclick=()=>read(p);s.append(b,' · '+(p.footer||''))}return s};
+  const quote=(q,cl)=>{const b=mk('blockquote',q.text,cl);b.append(foot(q));return b};
+  $('eyebrow').textContent=D.eyebrow;$('story-lede').textContent=D.lede;
+  $('epi').replaceChildren(D.epigraph.text,foot(D.epigraph));
+  const months=[...new Set(P.map(p=>p.written.slice(0,7)))].map(m=>({m,label:MONTHS[+m.slice(5)-1],p:P.filter(p=>p.written.startsWith(m))}));
+  $('facts').replaceChildren(...[[P.length,'poems read'],[months.length,'months'],[D.eras.length,'stretches'],[Math.round(avg(months[0].p,'words'))+' → '+Math.round(avg(months.at(-1).p,'words')),'words per poem, first vs last month']].map(([b,l])=>{const d=mk('div',null,'tile');d.append(mk('b',b),mk('span',l));return d}));
+  const thin=months.filter(m=>m.p.length<10).map(m=>m.label+' ('+m.p.length+')');
+  $('thin').textContent=thin.length?'Months with few poems, so read their averages and shares with care: '+thin.join(', ')+'.':'';
+  const C=[['Lines per poem',a=>avg(a,'lines'),1,''],['Words per poem',a=>avg(a,'words'),0,''],['Words per line',a=>avg(a,'words')/(avg(a,'lines')||1),2,''],['Poems with stanza breaks',a=>100*a.filter(p=>p.stanzas>1).length/a.length,0,'%']];
+  $('charts').replaceChildren(...C.map(([t,fn,dp,u])=>{
+    const card=mk('div',null,'card');card.append(mk('h3',t));
+    const vals=months.map(m=>fn(m.p)),W=320,H=160,L=36,hi=u?100:Math.ceil(Math.max(...vals)*1.15),x=i=>L+i*(W-L-12)/Math.max(1,months.length-1),y=v=>10+120*(1-v/hi);
+    const s=sv('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':t+' by month'},card);
+    [0,hi/2,hi].forEach(v=>{sv('line',{x1:L,x2:W-8,y1:y(v),y2:y(v),style:'stroke:var(--line)'},s);sv('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},s).textContent=(+v.toFixed(1))+u});
+    sv('polyline',{points:vals.map((v,i)=>x(i)+','+y(v)).join(' '),style:'fill:none;stroke:var(--a);stroke-width:2'},s);
+    months.forEach((m,i)=>{sv('text',{x:x(i),y:H-8,'text-anchor':'middle'},s).textContent=m.label;
+      const c=sv('circle',{cx:x(i),cy:y(vals[i]),r:5,style:'fill:var(--a)'},s);c.onpointermove=e=>showTip(e,[m.label+' · '+m.p.length+' poems',t+': '+vals[i].toFixed(dp)+u]);c.onpointerleave=hideTip});
+    return card}));
+  const tb=$('heat'),cp=$('cellpoems');tb.replaceChildren();cp.hidden=true;
+  const hr=tb.insertRow();hr.append(mk('th',''));months.forEach(m=>hr.append(mk('th',m.label)));
+  const share=(m,t)=>100*m.p.filter(p=>p.themes.includes(t)).length/m.p.length;
+  const max=Math.max(1,...data.theme_order.flatMap(t=>months.map(m=>share(m,t))));
+  data.theme_order.forEach(t=>{const tr=tb.insertRow();tr.append(mk('th',t));months.forEach(m=>{
+    const v=share(m,t),k=Math.round(100*v/max),td=tr.insertCell();td.textContent=Math.round(v);td.tabIndex=0;td.title=m.label+' · '+t+': '+Math.round(v)+'% of '+m.p.length+' poems';
+    td.style.background=`color-mix(in srgb,var(--a) ${k}%,var(--panel))`;if(k>55)td.style.color='var(--bg)';
+    const go=()=>{tb.querySelectorAll('td.sel').forEach(x=>x.classList.remove('sel'));td.classList.add('sel');const list=m.p.filter(p=>p.themes.includes(t));
+      const ol=mk('ol');list.forEach(p=>{const li=mk('li'),b=mk('button',p.title);b.type='button';b.onclick=()=>read(p);li.append(b,mk('span',' · '+f.day(p.written),'mute'));ol.append(li)});
+      cp.replaceChildren(mk('h3',t+' · '+m.label+' · '+list.length+' poem'+(list.length===1?'':'s')),ol);cp.hidden=false};
+    td.onclick=go;td.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})});
+  $('eras').replaceChildren(...D.eras.map(e=>{
+    const a=P.filter(p=>p.written>=e.from&&(!e.to||p.written<=e.to)),art=mk('article',null,'era');art.id=e.id;
+    if(a.length){art.append(mk('div',f.day(a[0].written)+' to '+f.day(a.at(-1).written)+' · '+a.length+' poems','when'))}
+    art.append(mk('h3',e.name));
+    const ch=mk('div',null,'chips');[avg(a,'lines').toFixed(1)+' lines',Math.round(avg(a,'words'))+' words',(avg(a,'words')/(avg(a,'lines')||1)).toFixed(1)+' words/line',Math.round(100*a.filter(p=>p.stanzas>1).length/(a.length||1))+'% stanza breaks'].forEach(t=>ch.append(mk('span',t,'chip')));
+    const cols=mk('div',null,'cols');[['Style',e.style],['Themes',e.themes]].forEach(([h,t])=>{const d=mk('div');d.append(mk('h4',h),mk('p',t));cols.append(d)});
+    const q=mk('div',null,'quotes');e.quotes.forEach(x=>q.append(quote(x)));
+    art.append(ch,cols,q);return art}));
+  $('through').replaceChildren(...D.through.map(t=>{const d=mk('div',null,'card');d.append(mk('h3',t.title),mk('p',t.text));return d}));
+  const n=P.filter(p=>p.written>D.written_through).length,notes=[];
+  if(n)notes.push(n+' poem'+(n===1?' was':'s were')+' written after the analysis text ('+D.written_through+'). The numbers include them; the written stretches do not yet.');
+  if(missing.length)notes.push('Excerpts that no longer match their poem: '+missing.join(', ')+'.');
+  $('newer').textContent=notes.join(' ');$('newer').hidden=!notes.length;
+  document.title=D.title;$('sh-n').textContent=D.eras.length;
+  const ul=$('all');ul.replaceChildren(...P.map(p=>{const li=mk('li'),b=mk('button',p.title);b.type='button';b.onclick=()=>read(p);li.append(b,mk('span',' · '+f.day(p.written),'mute'));return li}));
+}
+$('signout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('gate-form').addEventListener('submit',async e=>{e.preventDefault();const em=e.target.email.value.trim().toLowerCase(),pw=e.target.password.value;msg.textContent='Signing in…';
+  if(pw){const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error){msg.textContent=error.message;return}msg.textContent='';load()}
+  else{const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.href.split('#')[0],shouldCreateUser:false}});msg.textContent=error?error.message:'Check your email for a sign-in link.'}});
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&page.hidden)load()});
+load();
+</script>
+</body>
+</html>

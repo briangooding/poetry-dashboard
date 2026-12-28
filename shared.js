@@ -6,7 +6,12 @@
   var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
   var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
   var PAGES = [['index.html', 'Statistics'], ['themes.html', 'Themes'], ['inspiration.html', 'Inspiration'],
-    ['tags.html', 'Tags'], ['dragonfly.html', 'Dragonfly Notebook'], ['mae-rim-krabi.html', 'Mae Rim–Krabi']];
+    ['tags.html', 'Tags']];
+  // Close readings of one notebook each, listed in their own menu: page, label, notebook.
+  // A new one built on notebook.html needs one line here and one row in the database.
+  var ANALYSES = [['dragonfly.html', 'Dragonfly Notebook', '[2018-2019] - dragonfly notebook'],
+    ['mae-rim-krabi.html', 'Mae Rim–Krabi', '[2026] - Mae Rim - Krabi'],
+    ['notebook.html?n=vietnam-2025', 'Vietnam 2025', '[2025] - Vietnam']];
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
 
   root.dataset.theme = store(THEME) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -27,11 +32,12 @@
     '.ps-bar{box-sizing:border-box;width:100%;min-width:0;max-width:1180px;margin:0 auto;padding:12px 16px 4px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;font:13px/1.3 ' + SANS + ';color:var(--ps-muted)}' +
     '.wrap>.ps-bar{padding:0;margin:0 0 16px}' +
     '.ps-bar *{box-sizing:border-box}' +
-    '.ps-links{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}' +
+    '.ps-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.7fr);gap:6px}' +
     '.ps-bar .ps-links a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:40px;margin:0;padding:4px;border:1px solid var(--ps-line);border-radius:8px;background:var(--ps-panel);color:var(--ps-fg);text-decoration:none;font:13px ' + SANS + '}' +
-    // The two notebook close readings get a faint tint of their own; the other pages are counts across poems.
-    '.ps-bar .ps-links a[href="dragonfly.html"]{background:#edf6ee}.ps-bar .ps-links a[href="mae-rim-krabi.html"]{background:#edf3fc}' +
-    ':root[data-theme="dark"] .ps-bar .ps-links a[href="dragonfly.html"]{background:#222b23}:root[data-theme="dark"] .ps-bar .ps-links a[href="mae-rim-krabi.html"]{background:#212834}' +
+    // The notebook analyses menu gets a faint tint: close readings, unlike the pages that count across poems.
+    '.ps-bar .ps-links .ps-an{width:100%;min-width:0;height:100%;min-height:40px;margin:0;padding:0 8px;border:1px solid var(--ps-line);border-radius:8px;background:#edf3fc;color:var(--ps-fg);font:13px ' + SANS + ';text-overflow:ellipsis;cursor:pointer}' +
+    ':root[data-theme="dark"] .ps-bar .ps-links .ps-an{background:#212834}' +
+    ':root:root .ps-bar .ps-links .ps-an.on{background:var(--ps-fg);color:var(--ps-bg);border-color:var(--ps-fg)}' +
     ':root:root .ps-bar .ps-links a[aria-current]{background:var(--ps-fg);color:var(--ps-bg);border-color:var(--ps-fg)}' +
     '.ps-tools{min-width:0;display:flex;gap:6px;align-items:center}' +
     '.ps-bar .ps-nb{flex:1 1 0;width:0;min-width:0;max-width:100%;text-overflow:ellipsis;height:40px;padding:0 10px;border:1px solid var(--ps-line);border-radius:8px;background:var(--ps-panel);color:var(--ps-fg);font:16px ' + SANS + '}' +
@@ -42,7 +48,7 @@
     '.ps-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:12px;overflow-wrap:anywhere}' +
     '.ps-meta>*{margin:0!important}' +
     '.ps-float{position:fixed;top:12px;right:12px;z-index:20}' +
-    '@media(max-width:640px){.ps-links{grid-template-columns:repeat(3,minmax(0,1fr))}.ps-tools{flex-wrap:wrap}.ps-bar .ps-nb{flex:1 1 calc(100% - 46px)}.ps-bar .ps-acts{flex:1 1 100%}.ps-bar .ps-acts button{flex:1}}';
+    '@media(max-width:640px){.ps-links{grid-template-columns:repeat(3,minmax(0,1fr))}.ps-bar .ps-links .ps-an{grid-column:span 2}.ps-tools{flex-wrap:wrap}.ps-bar .ps-nb{flex:1 1 calc(100% - 46px)}.ps-bar .ps-acts{flex:1 1 100%}.ps-bar .ps-acts button{flex:1}}';
 
   function paint() {
     var dark = root.dataset.theme === 'dark', label = dark ? 'Switch to light mode' : 'Switch to dark mode';
@@ -102,13 +108,23 @@
     var style = el('style'); style.textContent = CSS; document.head.appendChild(style);
     var app = document.getElementById('app') || document.getElementById('page');
     var host = (app.id === 'page' ? app : app.querySelector(':scope > div.wrap:not(.topnav)')) || app;
-    fixed = me.dataset.notebook || null;
 
     var bar = el('div', 'ps-bar'), links = el('nav', 'ps-links'), tools = el('div', 'ps-tools'), acts = el('span', 'ps-acts'), meta = el('div', 'ps-meta');
     var here = location.pathname.split('/').pop() || 'index.html';
+    if (here === 'notebook.html') here += '?n=' + new URLSearchParams(location.search).get('n');
+    var current = ANALYSES.filter(function (a) { return a[0] === here; })[0];
+    fixed = current ? current[2] : null;
     PAGES.forEach(function (p) { var a = el('a'); a.href = p[0]; a.textContent = p[1]; if (p[0] === here) a.setAttribute('aria-current', 'page'); links.appendChild(a);
       // Choosing Statistics from the bar always starts on the whole archive.
       if (p[0] === 'index.html') a.addEventListener('click', function () { value = ''; store(NB, ''); }); });
+    var menu = el('select', 'ps-an' + (current ? ' on' : '')); menu.setAttribute('aria-label', 'Notebook analyses');
+    menu.add(new Option('Notebook analyses', ''));
+    ANALYSES.forEach(function (a) { menu.add(new Option(a[1], a[0])); });
+    menu.value = current ? current[0] : '';
+    menu.addEventListener('change', function () { if (menu.value && menu.value !== here) location.href = menu.value; });
+    // Coming back with the browser's Back button shows this page's own entry again.
+    window.addEventListener('pageshow', function () { menu.value = current ? current[0] : ''; });
+    links.appendChild(menu);
     select = el('select', 'ps-nb'); select.setAttribute('aria-label', 'Filter by notebook');
     select.add(new Option(fixed || 'All notebooks', fixed || ''));
     select.addEventListener('change', function () {
