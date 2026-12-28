@@ -24,7 +24,7 @@ https://briangooding.github.io/poetry-dashboard/ (sign-in required; the poems lo
 - Each time it loads, it calls the database function `public.dragonfly_timeline()`, which computes the numbers live from `public.poems`. There is no data file to update when poems sync.
 - Only the owner's account and accounts listed in the database table `analysis.page_viewers` get data back; anyone else sees the sign-in box. Listed viewers are read-only: they have no access to the `poems` tables, so the other pages show them nothing and they can't change anything. The links to the other pages appear only for the owner.
 - The sign-in box also takes a plain username such as `emily`. The page turns it into `emily@poetry.invalid`, a placeholder address that never receives mail, so a username account can't use emailed sign-in links or reset its own password; the owner sets its password in Supabase (Authentication → Users).
-- The stretch descriptions are written text inside the page. The database checks each of their claims against the live numbers, and if one stops holding, a note under the header says which. Edit that sentence in the `ERAS` text near the bottom of `dragonfly.html`.
+- The page's written text (introduction, stretch descriptions, excerpts and "What never changed") is kept in Supabase (`analysis.page_text`), not in this public repository, and only a permitted signed-in account receives it. The database checks the stretch claims against the live numbers, and if one stops holding, a note under the header says which. To change the text, edit that row.
 - The metrics, theme word lists, stretch dates, excerpts and claim checks live in the database's `analysis` schema.
 
 ### Tag explorer
@@ -42,12 +42,12 @@ https://briangooding.github.io/poetry-dashboard/ (sign-in required; the poems lo
 
 - Each time it opens (and when you click **Refresh**) it calls the database function `public.mae_rim_krabi_dashboard()`, which reads `dashboard.poems_enriched` and `dashboard.notebook_sections` live. There is no data file to update when poems sync.
 - The written analysis and excerpts are stored in `analysis.page_text` and returned by `public.mae_rim_krabi_story()`, so no poem text sits in this public repo.
-- In the top bar, the two notebook close readings (Dragonfly and Mae Rim–Krabi) have their own faint background colors.
+- In the top bar, the two notebook close readings (Dragonfly Notebook and Mae Rim–Krabi) have their own faint background colors.
 - The function only returns data for the owner's account; anyone else sees the sign-in box.
 - It has a light/dark switch (light by default, remembered in this browser).
 
 ## How to use
-- Version 1.2.0. All six pages share one top bar (`shared.js`): page links, a notebook filter and a sun/moon light/dark switch, both remembered in this browser. A poem's notebook is its collection, or its UpNote notebook if it has none. On the Dragonfly and Mae Rim–Krabi pages, picking another notebook opens Statistics with that filter. The statistics appendices start collapsed.
+- Version 1.3.0. All six pages share one top bar (`shared.js`): page links, a notebook filter and a sun/moon light/dark switch, both remembered in this browser. A poem's notebook is its collection, or its UpNote notebook if it has none. On the Dragonfly Notebook and Mae Rim–Krabi pages, picking another notebook opens Statistics with that filter. The statistics appendices start collapsed.
 
 ### How the password works
 
