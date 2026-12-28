@@ -29,7 +29,10 @@
     '.ps-bar *{box-sizing:border-box}' +
     '.ps-links{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}' +
     '.ps-bar .ps-links a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:40px;margin:0;padding:4px;border:1px solid var(--ps-line);border-radius:8px;background:var(--ps-panel);color:var(--ps-fg);text-decoration:none;font:13px ' + SANS + '}' +
-    '.ps-bar .ps-links a[aria-current]{background:var(--ps-fg);color:var(--ps-bg);border-color:var(--ps-fg)}' +
+    // The two notebook close readings get a faint tint of their own; the other pages are counts across poems.
+    '.ps-bar .ps-links a[href="dragonfly.html"]{background:#edf6ee}.ps-bar .ps-links a[href="mae-rim-krabi.html"]{background:#edf3fc}' +
+    ':root[data-theme="dark"] .ps-bar .ps-links a[href="dragonfly.html"]{background:#222b23}:root[data-theme="dark"] .ps-bar .ps-links a[href="mae-rim-krabi.html"]{background:#212834}' +
+    ':root:root .ps-bar .ps-links a[aria-current]{background:var(--ps-fg);color:var(--ps-bg);border-color:var(--ps-fg)}' +
     '.ps-tools{min-width:0;display:flex;gap:6px;align-items:center}' +
     '.ps-bar .ps-nb{flex:1 1 0;width:0;min-width:0;max-width:100%;text-overflow:ellipsis;height:40px;padding:0 10px;border:1px solid var(--ps-line);border-radius:8px;background:var(--ps-panel);color:var(--ps-fg);font:16px ' + SANS + '}' +
     '.ps-bar .ps-acts{display:flex;gap:6px}' +

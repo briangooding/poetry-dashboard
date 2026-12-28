@@ -38,14 +38,16 @@ https://briangooding.github.io/poetry-dashboard/ (sign-in required; the poems lo
 
 ### Mae Rim–Krabi notebook
 
-`mae-rim-krabi.html` shows the Mae Rim–Krabi 2026 notebook: poems and mood by week, correlations, places, themes, tag pairs, and a searchable list with a reader. It opens at `https://briangooding.github.io/poetry-dashboard/mae-rim-krabi.html` and uses the same sign-in as the other pages.
+`mae-rim-krabi.html` is a close reading of the Mae Rim–Krabi 2026 notebook ("How the poems changed": eight stretches, monthly charts, themes by month, excerpts), followed by an explorer: poems and mood by week, correlations, places, themes, tag pairs, and a searchable list with a reader. It opens at `https://briangooding.github.io/poetry-dashboard/mae-rim-krabi.html` and uses the same sign-in as the other pages.
 
 - Each time it opens (and when you click **Refresh**) it calls the database function `public.mae_rim_krabi_dashboard()`, which reads `dashboard.poems_enriched` and `dashboard.notebook_sections` live. There is no data file to update when poems sync.
+- The written analysis and excerpts are stored in `analysis.page_text` and returned by `public.mae_rim_krabi_story()`, so no poem text sits in this public repo.
+- In the top bar, the two notebook close readings (Dragonfly and Mae Rim–Krabi) have their own faint background colors.
 - The function only returns data for the owner's account; anyone else sees the sign-in box.
 - It has a light/dark switch (light by default, remembered in this browser).
 
 ## How to use
-- Version 1.1.1. All six pages share one top bar (`shared.js`): page links, a notebook filter and a sun/moon light/dark switch, both remembered in this browser. A poem's notebook is its collection, or its UpNote notebook if it has none. On the Dragonfly and Mae Rim–Krabi pages, picking another notebook opens Statistics with that filter. The statistics appendices start collapsed.
+- Version 1.2.0. All six pages share one top bar (`shared.js`): page links, a notebook filter and a sun/moon light/dark switch, both remembered in this browser. A poem's notebook is its collection, or its UpNote notebook if it has none. On the Dragonfly and Mae Rim–Krabi pages, picking another notebook opens Statistics with that filter. The statistics appendices start collapsed.
 
 ### How the password works
 
